@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 70% -10%, rgba(52, 211, 153, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 0% 100%, rgba(56, 189, 248, 0.1), transparent 55%),
+    #0a0f0d;
+  font-family: "Inter", system-ui, sans-serif;
+  color: #e5f2ec;
+}
+
+/* thin scrollbar for the agent trace panel */
+.scroll-slim::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.3);
+  border-radius: 999px;
+}
