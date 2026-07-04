@@ -1,0 +1,30 @@
+# ─────────────────────────────────────────────────────────────
+#  NutriVision Agent — Ollama Modelfile
+#
+#  Registers your fine-tuned Gemma 4 nutrition model with Ollama so
+#  the agent runs 100% offline / on-device.
+#
+#  Option A — use your fine-tuned GGUF (from train_nutrivision.py's
+#  GGUF export, e.g. nutrivision_gguf/unsloth.Q4_K_M.gguf):
+#
+#     ollama create nutrivision -f Modelfile
+#     # then set NUTRIVISION_MODEL=nutrivision before starting the API
+#
+#  Option B — just pull a stock Gemma multimodal build to demo:
+#
+#     ollama pull gemma3:4b
+#     # (default; supports vision + tool calling)
+# ─────────────────────────────────────────────────────────────
+
+# Point FROM at your exported GGUF file, or a base Gemma tag.
+FROM ./nutrivision_gguf/unsloth.Q4_K_M.gguf
+
+# Gemma recommended inference settings.
+PARAMETER temperature 1.0
+PARAMETER top_p 0.95
+PARAMETER top_k 64
+PARAMETER num_ctx 4096
+
+SYSTEM """You are NutriVision, an autonomous on-device nutrition coach fine-tuned from Gemma 4.
+You analyse meals from photos and voice logs, look up nutrition, and coach the user toward their goals.
+You return grounded numbers based on tool results and never fabricate nutrition data."""
