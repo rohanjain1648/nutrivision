@@ -4,17 +4,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: "#0a0f0d",
-        panel: "#111a16",
-        emerald: {
-          glow: "#34d399",
-        },
+        // "Kitchen counter at dusk" — warm, food-appropriate, not SaaS-neon.
+        ink: "#1b1712", // page background
+        panel: "#26211a", // card surface
+        panelhi: "#372f24", // lifted border / hover surface
+        paper: "#f1e9da", // primary text
+        moss: { DEFAULT: "#8faa68", dim: "#6f8752" }, // primary accent — protein, actions
+        amber: { DEFAULT: "#e3a548", dim: "#b9843a" }, // energy accent — calories, carbs
+        slate: { DEFAULT: "#7c93a6" }, // fat macro
+        rust: { DEFAULT: "#c1666b" }, // alerts / over-budget
       },
       fontFamily: {
+        display: ["Fraunces", "Georgia", "serif"],
         sans: ["Inter", "system-ui", "sans-serif"],
+        mono: ["IBM Plex Mono", "ui-monospace", "Consolas", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 40px -10px rgba(52, 211, 153, 0.5)",
+        lift: "0 1px 0 0 rgba(241,233,218,0.04) inset, 0 12px 30px -12px rgba(0,0,0,0.55)",
+        glow: "0 0 30px -8px rgba(227, 165, 72, 0.35)",
       },
       keyframes: {
         "fade-up": {

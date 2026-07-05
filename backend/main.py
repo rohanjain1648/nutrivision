@@ -55,7 +55,7 @@ async def agent_endpoint(
     try:
         result = run_agent(text, image_bytes, audio_bytes, audio_suffix)
     except oc.OllamaError as e:
-        return {"error": str(e), "reply": "", "trace": [], "vision": None, "rounds": 0}
+        return {"error": str(e), "reply": "", "trace": [], "vision": None, "audio": None, "rounds": 0, "truncated": False}
     # Attach the fresh daily summary so the dashboard updates in one round-trip.
     result["summary"] = get_daily_summary()
     return result

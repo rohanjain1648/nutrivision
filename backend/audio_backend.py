@@ -43,6 +43,8 @@ def is_available() -> tuple[bool, str]:
         import torch
     except ImportError:
         return False, "torch not installed"
+    except OSError as e:
+        return False, f"torch installed but failed to load ({e})"
     if not torch.cuda.is_available():
         return False, "no CUDA GPU — audio inference needs a GPU (Colab T4 or local NVIDIA)"
     return True, "ready"

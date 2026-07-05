@@ -34,7 +34,7 @@ Kaggle's Open Innovation track requires three attached assets, and this repo is 
 | --- | --- | --- |
 | **Kaggle Writeup** | [`KAGGLE_WRITEUP.md`](KAGGLE_WRITEUP.md) | Under the 1,500-word cap; structured for the rubric below. Paste directly into the Kaggle Writeup editor. |
 | **Public Code Repository** | this repo (`nutrivision-agent/`) | The "source of truth" — every claim in the writeup is verifiable against the code here. |
-| **Live Demo / Clonable Notebook** | [`demo/nutrivision_agent_demo.ipynb`](demo/nutrivision_agent_demo.ipynb) | Runs the full agent loop on Kaggle's free T4, no local setup required. See also [`demo/VIDEO_SCRIPT.md`](demo/VIDEO_SCRIPT.md) (90s teaser) and [`demo/VIDEO_PITCH_SCRIPT.md`](demo/VIDEO_PITCH_SCRIPT.md) (full 6-minute pitch). |
+| **Live Demo / Clonable Notebook** | [`demo/nutrivision_agent_demo.ipynb`](demo/nutrivision_agent_demo.ipynb) · [Demo video](https://youtu.be/5B8xQbtl-Qk) | Runs the full agent loop on Kaggle's free T4, no local setup required. See also [`demo/VIDEO_SCRIPT.md`](demo/VIDEO_SCRIPT.md) (90s teaser) and [`demo/VIDEO_PITCH_SCRIPT.md`](demo/VIDEO_PITCH_SCRIPT.md) (full 6-minute pitch). |
 
 ```mermaid
 graph LR
@@ -81,11 +81,11 @@ Gemma returns a structured food list ("pizza — 2 servings"), which becomes the
 `tools.py` defines six tools as JSON schemas (`TOOL_SCHEMAS`) — `lookup_nutrition`, `log_meal`, `get_daily_summary`, `check_goal_progress`, `suggest_next_meal`, `set_user_goal` — passed to Gemma via Ollama's `tools` parameter. When supported, Gemma's response includes a `tool_calls` array: the model choosing, unprompted, which function to invoke and with what arguments. `agent.py`'s `_native_loop()` executes each call and feeds the result back as a `role: "tool"` message, repeating until Gemma responds with plain text.
 
 ### 3. Prompt-based function calling — the fallback that proves it works on any Gemma build
-A stock `gemma3:4b` pull rejects Ollama's native `tools` field outright:
+A stock `gemma4:e4b` pull rejects Ollama's native `tools` field outright:
 ```
 400 — "does not support tools"
 ```
-Rather than require one specific blessed build, `ollama_client.supports_tools()` probes this at runtime, and `agent.py`'s `_prompted_loop()` falls back to a **prompt-engineered protocol**: Gemma emits one JSON object per turn — `{"tool": "...", "arguments": {...}}` to act, `{"final": "..."}` to answer — parsed, executed, and fed back exactly like the native path. Both loops produce an identical trace shape. **Verified live:** a stock `gemma3:4b`, fully offline, autonomously chained **7 tool calls** for one meal log:
+Rather than require one specific blessed build, `ollama_client.supports_tools()` probes this at runtime, and `agent.py`'s `_prompted_loop()` falls back to a **prompt-engineered protocol**: Gemma emits one JSON object per turn — `{"tool": "...", "arguments": {...}}` to act, `{"final": "..."}` to answer — parsed, executed, and fed back exactly like the native path. Both loops produce an identical trace shape. **Verified live:** a stock `gemma4:e4b`, fully offline, autonomously chained **7 tool calls** for one meal log:
 
 ```
 INPUT   "I had two slices of pizza and a caesar salad for lunch."
@@ -117,7 +117,7 @@ The parent repo's `train_nutrivision.py` fine-tunes Gemma 4 E4B with 4-bit QLoRA
 | Dataset | 800 image samples (Food-101), 400 audio samples (synthesized voice logs), 200 video samples (simulated plate walkthroughs) — built by `dataset_builder.py` |
 | Export | merged 16-bit or Q4_K_M **GGUF**, registered with Ollama via `backend/Modelfile` |
 
-Fine-tuning sharpens the JSON output style and unlocks the audio path (see below) — but **every capability above already runs on a stock, untrained `gemma3:4b` pull.** Fine-tuning is quality polish, never a prerequisite. See [Relationship between the fine-tune and the app](#relationship-between-the-fine-tune-and-the-app).
+Fine-tuning sharpens the JSON output style and unlocks the audio path (see below) — but **every capability above already runs on a stock, untrained `gemma4:e4b` pull.** Fine-tuning is quality polish, never a prerequisite. See [Relationship between the fine-tune and the app](#relationship-between-the-fine-tune-and-the-app).
 
 ### 5. Audio — Gemma 4 E4B's native audio encoder
 Voice meal logs are transcribed by the **actual fine-tuned Gemma 4 E4B model**, loaded via Unsloth (`audio_backend.py`), because Gemma's audio encoder isn't exposed through Ollama's GGUF serving path. This requires a CUDA GPU — a real, disclosed constraint, not hidden: `audio_backend.is_available()` reports a clear "needs a GPU" message and the UI disables the mic button gracefully when none is present. Vision and text need no GPU at all.
@@ -130,10 +130,10 @@ The system prompt is explicit: Gemma must never invent a nutrition number, only 
 ### System overview
 ```mermaid
 graph TB
-    subgraph Client["🖥️ Client — React + TypeScript + Three.js"]
+    subgraph Client["🖥️ Client — React + TypeScript"]
         UI["Upload Panel<br/>photo · voice · text"]
         Trace["Agent Trace Panel"]
-        Dash["Daily Dashboard + 3D Macro Orb"]
+        Dash["Daily Dashboard + Macro Ring"]
     end
 
     subgraph Backend["⚙️ FastAPI Backend"]
@@ -261,7 +261,7 @@ graph TD
     App --> UploadPanel
     App --> AgentTrace
     App --> DailyDashboard
-    DailyDashboard --> MacroOrb
+    DailyDashboard --> MacroRing
 ```
 
 ## Repository structure
@@ -287,7 +287,7 @@ nutrivision-agent/
 │           ├── UploadPanel.tsx
 │           ├── AgentTrace.tsx
 │           ├── DailyDashboard.tsx
-│           └── MacroOrb.tsx
+│           └── MacroRing.tsx
 ├── demo/
 │   ├── nutrivision_agent_demo.ipynb   # clonable Kaggle notebook (T4)
 │   ├── VIDEO_SCRIPT.md                 # 90-second teaser script
@@ -307,7 +307,7 @@ nutrivision-agent/
 ### 1. Get a Gemma model into Ollama
 ```bash
 # Fastest path to demo — a stock Gemma 4 multimodal build (vision + tools):
-ollama pull gemma3:4b
+ollama pull gemma4:e4b
 
 # OR register YOUR fine-tuned NutriVision GGUF (from train_nutrivision.py):
 cd backend
@@ -315,10 +315,10 @@ ollama create nutrivision -f Modelfile
 export NUTRIVISION_MODEL=nutrivision   # Windows: $env:NUTRIVISION_MODEL="nutrivision"
 ```
 
-> **On function calling:** stock `gemma3:4b` in Ollama ships a chat template that
+> **On function calling:** stock `gemma4:e4b` in Ollama ships a chat template that
 > **rejects** the native `tools` API (`does not support tools`). NutriVision detects
 > this at runtime and transparently falls back to a **prompt-based JSON tool protocol**
-> that works on *any* Gemma build. Verified: a stock `gemma3:4b` autonomously chains
+> that works on *any* Gemma build. Verified: a stock `gemma4:e4b` autonomously chains
 > 7 tool calls per meal, offline. No custom GGUF required.
 
 ### 2. Backend
@@ -341,14 +341,14 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Open the app, snap a meal photo (or type "I had two chapatis and dal"), and watch the agent autonomously log it and coach you — while the 3D macro orb and daily dashboard update live.
+Open the app, snap a meal photo (or type "I had two chapatis and dal"), and watch the agent autonomously log it and coach you — while the daily dashboard updates live.
 
 ## Configuration
 
 | Var | Default | Purpose |
 | --- | --- | --- |
 | `OLLAMA_HOST` | `http://localhost:11434` | Where Ollama is served |
-| `NUTRIVISION_MODEL` | `gemma3:4b` | The Ollama model tag to use |
+| `NUTRIVISION_MODEL` | `gemma4:e4b` | The Ollama model tag to use |
 | `NUTRIVISION_ADAPTER` | `nutrivision_adapter` | Path to the fine-tuned adapter (audio path) |
 | `NUTRIVISION_BASE` | `unsloth/gemma-4-E4B-it` | Base model fallback for the audio path |
 

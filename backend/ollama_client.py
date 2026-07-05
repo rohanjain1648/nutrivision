@@ -16,7 +16,7 @@ import requests
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 # The Gemma multimodal model tag served by Ollama. Point this at your
 # fine-tuned GGUF (see Modelfile) or a stock Gemma multimodal build.
-MODEL = os.environ.get("NUTRIVISION_MODEL", "gemma3:4b")
+MODEL = os.environ.get("NUTRIVISION_MODEL", "gemma4:e4b")
 
 # Gemma recommended sampling
 DEFAULT_OPTIONS = {
@@ -55,7 +55,7 @@ _supports_tools: bool | None = None
 def supports_tools() -> bool:
     """
     Probe (once, cached) whether the current Ollama model accepts the native
-    `tools` API. Stock gemma3 builds return 400 'does not support tools', in
+    `tools` API. Stock gemma4 builds return 400 'does not support tools', in
     which case the agent falls back to a prompt-based protocol.
     """
     global _supports_tools

@@ -6,6 +6,14 @@
 
 ---
 
+## 💡 Inspiration
+
+The trigger was local and personal, not abstract: watching people around me try to track meals — mostly home-cooked, Indian food like dal, chapati, biryani, idli — and give up within a week, because every mainstream nutrition app is built around a barcode-and-packaged-food search box that barely recognizes what's actually on the plate. You either mislabel your meal as the "closest" packaged match or give up and log nothing.
+
+The second trigger was privacy. What you eat encodes religion, medical conditions, pregnancy, disordered eating — genuinely sensitive data — and the entire category defaults to shipping it to a cloud API. That tradeoff felt backwards: the app people need most (an always-on daily habit) is the one asking for the most trust, for the least reason.
+
+So the question became: **what if the "database search" disappeared entirely — you just show a plate or say what you ate — and the intelligence lived entirely on your own device, so the data never has a reason to leave it?** Gemma 4's native multimodal + function-calling ability was the first time that felt buildable in a weekend, not a research project.
+
 ## The problem — the data-entry tax kills nutrition tracking
 
 Nutrition apps don't fail because the science is hard. They fail because *logging* is a chore. To record one meal you search a database, disambiguate 40 near-identical entries, guess serving sizes, and repeat for every item — 90 seconds of friction for a result that's maybe 70% accurate. Adherence dies there. And the data you're entering — your diet — is among the most sensitive you generate: it leaks your religion, medical conditions, pregnancy, disordered-eating history. Handing that to a cloud is a real cost people feel.
@@ -35,8 +43,8 @@ Every capability in this project *is* Gemma 4. Remove it and nothing remains.
 ## Architecture
 
 ```
-React + TS + Three.js  ──HTTP──▶  FastAPI ─ agent.py (the autonomous loop)
- · 3D macro orb                     ├─ Stage 1a: vision  → Gemma 4 (Ollama, offline)
+React + TS               ──HTTP──▶  FastAPI ─ agent.py (the autonomous loop)
+ · macro ring                       ├─ Stage 1a: vision  → Gemma 4 (Ollama, offline)
  · live agent-trace panel           ├─ Stage 1b: audio   → Gemma 4 E4B (Unsloth, GPU)
  · daily dashboard  ◀──────────     └─ Stage 2:  function-calling loop → 6 tools
                                               │  numbers grounded in nutrition_db.py
@@ -53,6 +61,14 @@ We keep **perception and reasoning as separate stages**: Stage 1 asks Gemma exac
 **Two backends, on purpose.** Gemma 4's audio encoder isn't exposed through Ollama's GGUF path, so audio routes to the full Gemma 4 E4B via Unsloth, lazy-loaded and gracefully degrading (clear "needs GPU" message, UI auto-disables the mic) on CPU-only machines. Honest about the hardware it's on.
 
 **Grounding — Gemma reasons, Python computes.** A hard architectural rule: *all nutrition numbers come from a tool, never the model's weights.* Gemma orchestrates and explains; the math is deterministic Python. That's why every figure in its replies is exactly right.
+
+## 🚧 Challenges we ran into
+
+Building this end-to-end — agent loop, fine-tuning pipeline, frontend, and docs — in one day, on a single consumer laptop (not a rented cloud box), meant the hardest problems weren't algorithmic, they were **resource-constrained engineering under a clock**:
+
+- **Gemma flatly rejecting tool-calling** (detailed above) was the one that could have sunk the whole submission — a project about autonomous function calling, on a model that returned `400: does not support tools`. The fix (a runtime capability probe + a model-agnostic prompted fallback) took longer to build than the rest of the agent loop combined, but it's also the thing we're proudest of: it means the demo isn't fragile to *which* Gemma build a judge happens to pull.
+- **Fitting two model paths on one 6GB-VRAM laptop.** The vision/text agent (Ollama) and the fine-tuned audio path (Unsloth) both want the GPU, and a 9.6GB quantized Gemma pull plus a 4-bit audio model don't comfortably coexist in 6GB of VRAM or ~14GB of system RAM alongside a normal dev environment. Rather than hide this, we made it a design decision: the two paths are architecturally separate, audio degrades to a clear "needs GPU" message instead of crashing, and the app still fully proves the agent loop on the CPU-only path.
+- **One day is not enough time for infrastructure surprises**, and we had them anyway — disk space running out mid-model-pull, a corrupted partial install needing a clean rebuild, RAM pressure forcing a fallback between Gemma tags. None of that is glamorous, but it's the actual texture of shipping an *on-device* AI product instead of a cloud demo: the constraints are real, not simulated, and the app had to degrade honestly instead of pretending they don't exist.
 
 ## Proof it works (functionality)
 
@@ -84,8 +100,8 @@ Every number (722, 29, 1278, 71) is tool-grounded and arithmetically correct. Tu
 **Impact:** by collapsing the data-entry tax to "snap or speak," and keeping the most sensitive personal data fully on-device, NutriVision Agent makes consistent, private nutrition tracking realistic — for privacy-conscious users, low-connectivity regions, and anyone whom cloud health apps have failed. It's also a reusable foundation: the same agent + tool pattern generalizes to any on-device multimodal assistant.
 
 ## Links
-- **Code (Source of Truth):** _[GitHub repo — public link here]_
-- **Live Demo:** _[hosted app / video walkthrough / clonable notebook link here]_
+- **Code (Source of Truth):** https://github.com/rohanjain1648/nutrivision
+- **Live Demo:** https://youtu.be/5B8xQbtl-Qk
 - **Deep-dive blog:** `BLOG.md` in the repo · **Setup & deployment:** `README.md`, `DEPLOYMENT.md`
 
-*Built with Gemma 4 E4B · Unsloth · Ollama · React Three Fiber. Nutrition values are estimates for informational use, not medical advice.*
+*Built with Gemma 4 E4B · Unsloth · Ollama · React. Nutrition values are estimates for informational use, not medical advice.*

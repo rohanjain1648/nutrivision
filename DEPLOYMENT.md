@@ -6,7 +6,7 @@ This doc answers two things: **(A)** how to deploy for the hackathon demo, and *
 
 ## TL;DR
 
-- **You do NOT need to train anything to have a working, winning demo.** The agent architecture (native function calling + vision-to-text + offline) works out of the box with stock `gemma3:4b` in Ollama.
+- **You do NOT need to train anything to have a working, winning demo.** The agent architecture (native function calling + vision-to-text + offline) works out of the box with stock `gemma4:e4b` in Ollama.
 - **Training on Colab is OPTIONAL polish** that upgrades two things: (1) domain-tuned nutrition answers, and (2) the **audio/voice-log** path (Gemma's audio encoder is only in the fine-tune, served via Unsloth on a GPU).
 - The two modalities run on two backends by design:
 
@@ -24,7 +24,7 @@ Everything on one machine, no cloud. This is the most on-brand for the track.
 
 ```bash
 # 1. Model into Ollama (once)
-ollama pull gemma3:4b            # or: ollama create nutrivision -f backend/Modelfile
+ollama pull gemma4:e4b            # or: ollama create nutrivision -f backend/Modelfile
 
 # 2. Backend
 cd backend && pip install -r requirements.txt && uvicorn main:app --port 8000
@@ -35,7 +35,7 @@ cd frontend && npm install && npm run build && npm run preview   # or: npm run d
 
 Talking point for judges: pull the network cable / turn off Wi-Fi and it **still works**. That's the edge/offline pillar, live.
 
-> Note: on a CPU-only laptop, `gemma3:4b` inference is a few seconds per turn — fine for a demo. A GPU makes it instant.
+> Note: on a CPU-only laptop, `gemma4:e4b` inference is a few seconds per turn — fine for a demo. A GPU makes it instant.
 
 ### Option 2 — Two-tier (offline vision box + GPU audio)
 Run the offline app on your laptop (Option 1) and point audio at a GPU:
@@ -65,9 +65,9 @@ For a non-proxied deploy, set the API base in `src/api.ts` (`const BASE`) to you
 - Vision-to-text (Gemma sees the plate)
 - Native **function calling** / the whole autonomous agent loop
 - Offline on-device inference
-- The 3D web app, dashboard, agent-trace panel
+- The web app, dashboard, agent-trace panel
 
-All of that runs on stock `gemma3:4b`. **This alone is a complete Open-Innovation/Multimodal entry.**
+All of that runs on stock `gemma4:e4b`. **This alone is a complete Open-Innovation/Multimodal entry.**
 
 ### What training ADDS (the optional Colab step)
 Run the existing pipeline in the parent repo on a Colab **T4 (free)** or better:
@@ -84,7 +84,7 @@ This produces:
 Benefits: nutrition answers tuned to your JSON style, and a **working voice-log path** (audio is only in the fine-tune).
 
 ### Recommended plan for the hackathon
-1. **Now:** demo with `gemma3:4b`. Everything except audio works, fully offline. Ship this first.
+1. **Now:** demo with `gemma4:e4b`. Everything except audio works, fully offline. Ship this first.
 2. **If time allows:** run the Colab fine-tune, export GGUF, `ollama create nutrivision`, and spin up the GPU audio backend. Then record the multimodal (photo **+** voice) demo for extra wow.
 
 ---
@@ -98,6 +98,6 @@ If audio runs on a separate GPU host, the local backend can forward audio there 
 | Var | Default | Used by |
 | --- | --- | --- |
 | `OLLAMA_HOST` | `http://localhost:11434` | vision + tools |
-| `NUTRIVISION_MODEL` | `gemma3:4b` | Ollama model tag |
+| `NUTRIVISION_MODEL` | `gemma4:e4b` | Ollama model tag |
 | `NUTRIVISION_ADAPTER` | `nutrivision_adapter` | audio (Unsloth) |
 | `NUTRIVISION_BASE` | `unsloth/gemma-4-E4B-it` | audio fallback |

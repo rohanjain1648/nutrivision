@@ -47,6 +47,8 @@ export interface AgentResponse {
   audio: string | null;
   trace: TraceStep[];
   rounds: number;
+  mode?: string;
+  truncated?: boolean;
   summary?: DailySummary;
   error?: string;
 }

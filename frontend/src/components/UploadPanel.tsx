@@ -4,6 +4,8 @@ interface Props {
   onSubmit: (text: string, image: File | null, audio: Blob | null) => void;
   busy: boolean;
   audioEnabled: boolean;
+  diet: string;
+  onDietChange: (diet: string) => void;
 }
 
 const QUICK_PROMPTS = [
@@ -13,7 +15,7 @@ const QUICK_PROMPTS = [
   "How many calories do I have left today?",
 ];
 
-export default function UploadPanel({ onSubmit, busy, audioEnabled }: Props) {
+export default function UploadPanel({ onSubmit, busy, audioEnabled, diet, onDietChange }: Props) {
   const [text, setText] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -59,8 +61,8 @@ export default function UploadPanel({ onSubmit, busy, audioEnabled }: Props) {
   }
 
   return (
-    <div className="rounded-2xl border border-emerald-500/20 bg-panel/60 p-5">
-      <h3 className="mb-3 text-sm font-semibold uppercase tracking-widest text-emerald-300/80">
+    <div className="rounded-2xl border border-panelhi bg-panel/70 p-6 shadow-lift">
+      <h3 className="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/50">
         Snap · Speak · Describe your meal
       </h3>
 
@@ -68,13 +70,15 @@ export default function UploadPanel({ onSubmit, busy, audioEnabled }: Props) {
         {/* Image drop / preview */}
         <button
           onClick={() => fileRef.current?.click()}
-          className="group relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-emerald-500/30 bg-black/20 transition hover:border-emerald-glow"
+          className="group relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-panelhi bg-ink/50 transition hover:border-amber/60"
         >
           {preview ? (
             <img src={preview} alt="meal" className="h-full w-full object-cover" />
           ) : (
-            <span className="text-center text-xs text-emerald-100/50">
-              📸<br />add photo
+            <span className="text-center text-xs leading-relaxed text-paper/40">
+              add
+              <br />
+              photo
             </span>
           )}
           <input
@@ -96,7 +100,7 @@ export default function UploadPanel({ onSubmit, busy, audioEnabled }: Props) {
             }}
             placeholder="e.g. I had a slice of pizza and a salad…"
             rows={3}
-            className="w-full resize-none rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-emerald-50 outline-none placeholder:text-emerald-100/30 focus:border-emerald-glow"
+            className="w-full resize-none rounded-xl border border-panelhi bg-ink/50 p-3 text-sm text-paper outline-none placeholder:text-paper/30 focus:border-amber/60"
           />
         </div>
       </div>
@@ -109,23 +113,43 @@ export default function UploadPanel({ onSubmit, busy, audioEnabled }: Props) {
           title={audioEnabled ? "Record a voice meal log" : "Audio backend offline (needs a GPU)"}
           className={`flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
             recording
-              ? "border-red-500/40 bg-red-500/10 text-red-200"
-              : "border-emerald-500/20 text-emerald-100/70 hover:border-emerald-glow"
+              ? "border-rust/50 bg-rust/10 text-rust"
+              : "border-panelhi text-paper/60 hover:border-moss/60 hover:text-paper"
           }`}
         >
-          <span className={`h-2 w-2 rounded-full ${recording ? "animate-pulse bg-red-400" : "bg-emerald-glow"}`} />
-          {recording ? "Stop recording" : "🎤 Voice log"}
+          <span className={`h-2 w-2 rounded-full ${recording ? "animate-pulse bg-rust" : "bg-moss"}`} />
+          {recording ? "Stop recording" : "Voice log"}
         </button>
-        {audio && !recording && <span className="text-xs text-emerald-glow">✓ voice log ready</span>}
-        {!audioEnabled && <span className="text-xs text-amber-300/70">audio needs GPU backend</span>}
+        {audio && !recording && <span className="text-xs text-moss">✓ voice log ready</span>}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      {/* Diet preference — filters what suggest_next_meal recommends */}
+      <div className="mt-4 flex items-center gap-2">
+        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper/40">Diet</span>
+        {[
+          { label: "Non-Veg", value: "non_vegetarian" },
+          { label: "Veg", value: "vegetarian" },
+        ].map((opt) => (
+          <button
+            key={opt.value}
+            onClick={() => onDietChange(opt.value)}
+            className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+              diet === opt.value
+                ? "border-amber/60 bg-amber/10 text-amber"
+                : "border-panelhi text-paper/60 hover:border-moss/50 hover:text-paper"
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
         {QUICK_PROMPTS.map((p) => (
           <button
             key={p}
             onClick={() => setText(p)}
-            className="rounded-full border border-emerald-500/20 px-3 py-1 text-xs text-emerald-100/70 transition hover:border-emerald-glow hover:text-emerald-100"
+            className="rounded-full border border-panelhi px-3 py-1 text-xs text-paper/60 transition hover:border-moss/50 hover:text-paper"
           >
             {p}
           </button>
@@ -135,7 +159,7 @@ export default function UploadPanel({ onSubmit, busy, audioEnabled }: Props) {
       <button
         onClick={submit}
         disabled={busy || (!text.trim() && !image && !audio)}
-        className="mt-4 w-full rounded-xl bg-emerald-500 py-3 font-semibold text-emerald-950 shadow-glow transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+        className="mt-5 w-full rounded-xl bg-amber py-3 font-display text-base font-semibold text-ink shadow-glow transition hover:bg-amber-dim disabled:cursor-not-allowed disabled:opacity-40"
       >
         {busy ? "Agent is thinking…" : "Analyze with NutriVision Agent"}
       </button>

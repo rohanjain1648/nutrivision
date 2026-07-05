@@ -12,7 +12,7 @@
 #
 #  Option B — just pull a stock Gemma multimodal build to demo:
 #
-#     ollama pull gemma3:4b
+#     ollama pull gemma4:e4b
 #     # (default; supports vision + tool calling)
 # ─────────────────────────────────────────────────────────────
 

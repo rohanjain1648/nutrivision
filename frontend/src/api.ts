@@ -1,4 +1,4 @@
-import type { AgentResponse, DailySummary, HealthStatus } from "./types";
+import type { AgentResponse, DailySummary, Goal, HealthStatus } from "./types";
 
 // Dev: Vite proxies /api -> http://localhost:8000 (see vite.config.ts).
 const BASE = "/api";
@@ -28,5 +28,14 @@ export async function runAgent(
 
 export async function resetDay(): Promise<{ summary: DailySummary }> {
   const r = await fetch(`${BASE}/reset`, { method: "POST" });
+  return r.json();
+}
+
+export async function updateGoal(diet: string): Promise<{ updated: boolean; goal: Goal }> {
+  const r = await fetch(`${BASE}/goal`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ diet }),
+  });
   return r.json();
 }

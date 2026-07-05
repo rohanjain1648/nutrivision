@@ -20,7 +20,7 @@ So we asked a different question. Not *"how do we build a better food database?"
 
 That question has a name now. We call it **NutriVision Agent**.
 
-> 📸 **[Screenshot placeholder: the NutriVision Agent home screen — 3D macro orb, "On-device · gemma3:4b" badge, upload panel]**
+> 📸 **[Screenshot placeholder: the NutriVision Agent home screen — calorie ring, "On-device · gemma4:e4b" badge, upload panel]**
 
 ---
 
@@ -73,8 +73,8 @@ Every number in that reply — 722, 29, 1278, 71 — came from a tool, not from 
 
 ```
 ┌────────────────────────┐        ┌──────────────────────────────────┐
-│  React + TS + Three.js │  HTTP  │  FastAPI backend                 │
-│  · live 3D macro orb   │ ─────▶ │  agent.py  ← the autonomous loop │
+│  React + TS            │  HTTP  │  FastAPI backend                 │
+│  · live macro ring     │ ─────▶ │  agent.py  ← the autonomous loop │
 │  · agent-trace panel   │        │    ├─ Stage 1a: vision (Ollama)  │
 │  · daily dashboard     │ ◀───── │    ├─ Stage 1b: audio  (Unsloth) │
 └────────────────────────┘        │    └─ Stage 2:  tool-calling loop│
@@ -128,7 +128,7 @@ This is the decision I'm proudest of, because it started as a failure.
 We wired up Ollama's native `tools` API — the clean, OpenAI-style path where you pass JSON schemas and the model returns structured `tool_calls`. We ran the smoke test. And got:
 
 ```json
-{"error": "registry.ollama.ai/library/gemma3:4b does not support tools"}
+{"error": "registry.ollama.ai/library/gemma4:e4b does not support tools"}
 ```
 
 A 400. The stock Gemma 3 build in Ollama ships a chat template **without** tool-calling support. For a project whose headline is *"native function calling,"* this is a five-alarm fire.
@@ -149,7 +149,7 @@ Call ONE tool per message. After each tool call I return the result, then you de
 
 The loop parses each response with a resilient JSON extractor (handles code fences, prose bleed, and stray tokens), executes the requested tool, feeds the result back as the next turn, and repeats until Gemma emits `{"final": ...}`. Crucially, **the trace it produces is identical** to what the native path would produce — the frontend doesn't know or care which engine ran.
 
-The payoff: that clean 7-step autonomous run you saw above? It came out of the *fallback* engine, on a stock `gemma3:4b`, offline. We turned "Gemma doesn't support tools" into "NutriVision runs on any Gemma, anywhere." That's not a workaround; that's the feature.
+The payoff: that clean 7-step autonomous run you saw above? It came out of the *fallback* engine, on a stock `gemma4:e4b`, offline. We turned "Gemma doesn't support tools" into "NutriVision runs on any Gemma, anywhere." That's not a workaround; that's the feature.
 
 ### Decision 4 — Two-stage perception: don't ask one prompt to do two jobs
 
@@ -165,17 +165,17 @@ An LLM guessing "pizza is about 300 calories" is a liability. So we made a hard 
 
 The parent repo fine-tunes Gemma 4 E4B with **QLoRA via Unsloth** (4-bit, ~12GB VRAM, free Colab T4), on a synthetic multimodal dataset — Food-101 images mapped to a nutrition ground truth, `gTTS` voice logs for audio, and simulated plate-walkthrough frames for video — then exports a **Q4_K_M GGUF** for Ollama. The fine-tune sharpens the JSON style and unlocks the audio path.
 
-But here's the intellectually honest part we put front-and-center: **the agent architecture doesn't depend on the fine-tune.** Vision, function calling, the full autonomous loop, and offline inference all run on stock `gemma3:4b`. The fine-tune is *polish* — better domain answers and voice logging — not a *prerequisite*. A judge can `ollama pull gemma3:4b` and see the whole thing work in five minutes. That lowers the bar to *believing* us, which matters more than any benchmark.
+But here's the intellectually honest part we put front-and-center: **the agent architecture doesn't depend on the fine-tune.** Vision, function calling, the full autonomous loop, and offline inference all run on stock `gemma4:e4b`. The fine-tune is *polish* — better domain answers and voice logging — not a *prerequisite*. A judge can `ollama pull gemma4:e4b` and see the whole thing work in five minutes. That lowers the bar to *believing* us, which matters more than any benchmark.
 
 ### Decision 7 — A frontend that makes the invisible visible
 
-The model's reasoning is the star, so the UI's job is to *show* it. Built in **React + TypeScript + Vite + React Three Fiber**, the interface has three deliberate elements:
+The model's reasoning is the star, so the UI's job is to *show* it. Built in **React + TypeScript + Vite**, the interface has three deliberate elements:
 
-- A **3D macro orb** (Three.js) — a pulsing calorie core orbited by protein/carbs/fat rings whose thickness scales with the day's real intake. Tasteful, not gratuitous: it turns abstract numbers into something alive.
+- A **macro ring** — a calorie progress ring (the headline number) plus a labeled protein bar and carb/fat/fiber cards underneath, animated with Framer Motion as real totals land. Every color maps to one specific quantity — nothing decorative.
 - The **agent-trace panel** — every tool call rendered as it happens, with icons and human labels. This is the "wow, it's actually reasoning" moment for judges.
 - A **live daily dashboard** — totals, goal bars, remaining budget, updated in a single round-trip because the backend returns the fresh summary alongside the agent reply.
 
-> 📸 **[Screenshot placeholder: full app view — trace panel on the left, 3D orb + daily dashboard on the right]**
+> 📸 **[Screenshot placeholder: full app view — trace panel on the left, macro ring + daily dashboard on the right]**
 
 ---
 
@@ -206,7 +206,7 @@ The model's reasoning is the star, so the UI's job is to *show* it. Built in **R
 ## Try it yourself (5 minutes, fully offline)
 
 ```bash
-ollama pull gemma3:4b
+ollama pull gemma4:e4b
 cd backend  && pip install -r requirements.txt && uvicorn main:app --port 8000
 cd frontend && npm install && npm run dev     # http://localhost:5173
 ```
@@ -217,4 +217,4 @@ That's NutriVision Agent. **The intelligence is on your device. The data never l
 
 ---
 
-*Built with Gemma 4 · Unsloth · Ollama · React Three Fiber. Nutrition values are estimates for informational use, not medical advice.*
+*Built with Gemma 4 · Unsloth · Ollama · React. Nutrition values are estimates for informational use, not medical advice.*

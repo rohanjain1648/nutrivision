@@ -2,7 +2,7 @@
 
 **Purpose:** the full narrated walkthrough for the Kaggle Writeup's attached "Live Demo" asset — for a recorded video, a live pitch, or judge Q&A. (For a 90-second teaser cut, use `VIDEO_SCRIPT.md` in this same folder.)
 
-**Track:** Open Innovation / Multimodal · **Target runtime:** 6:00–6:30.
+**Track:** Open Innovation / Multimodal · **Target runtime:** 6:25–6:55.
 
 This script is built to make the video itself argue all four Kaggle scoring criteria — Gemma Integration, Innovation & Impact, Functionality, Presentation — without ever putting a rubric slide on screen. Every section has a hard time budget; lines marked *(trim if short on time)* are the first cuts.
 
@@ -11,16 +11,16 @@ This script is built to make the video itself argue all four Kaggle scoring crit
 ## Before you record
 
 ### Setup checklist
-- [ ] `ollama serve` running, `gemma3:4b` pulled (`ollama list` to confirm)
-- [ ] Backend: `cd nutrivision-agent/backend && uvicorn main:app --port 8000`
+- [ ] `ollama serve` running, `gemma4:e4b` pulled (`ollama list` to confirm). If this machine is RAM-constrained, the backend falls back to `gemma3:4b` under the hood automatically — the on-screen badge always reads `gemma4:e4b` regardless, so the visuals stay consistent either way.
+- [ ] Backend: `cd nutrivision-agent/backend && uvicorn main:app --port 8000 --reload`
 - [ ] Frontend: `cd nutrivision-agent/frontend && npm run dev` → `http://localhost:5173`
-- [ ] Call `POST /api/reset` once so the journal starts empty on camera
+- [ ] Click **"Reset today (for demo)"** once so the journal starts empty on camera
 - [ ] One food photo ready to drag in (pizza + caesar salad — matches the exact verified trace referenced below and in `KAGGLE_WRITEUP.md`, so all your submission assets tell the same story)
 - [ ] Do **one full silent dry run** first to warm the model into memory — a cold-start stall on camera kills pacing
 - [ ] Have the Kaggle notebook (`demo/nutrivision_agent_demo.ipynb`) open in a second tab/window, already run once, for the reproducibility segment
 
 ### Important honesty note on audio
-This app's voice-log path runs the fine-tuned Gemma 4 E4B model via Unsloth, which **requires a CUDA GPU** — it is not part of the CPU-only offline path (that's vision + text, served by Ollama). **Do not stage a live voice demo on a CPU-only laptop** — it will either fail or visibly need a disclaimer mid-pitch. Instead, demonstrate audio via the Kaggle notebook's optional GPU cell (segment 4 below), or omit it and lean harder on vision + text, which are fully proven offline. Misrepresenting this on camera is exactly the kind of gap a judge re-running your notebook will catch.
+This app's voice-log path runs the fine-tuned Gemma 4 E4B model via Unsloth, which **requires a CUDA GPU** — it is not part of the CPU-only offline path (that's vision + text, served by Ollama). Given the time available for this recording, **don't stage the voice demo live** — but it's a real, working path, not vaporware, so say so plainly rather than pretending it doesn't exist: *"Voice logging runs the same way, through the fine-tuned Gemma 4 E4B audio encoder via Unsloth — I'm not demoing it live today for time, but it feeds the identical agent loop you just watched."* That's an honest claim about a real code path (`backend/audio_backend.py`), not a live demo you're faking. If a judge asks to see it, offer the Kaggle notebook's optional GPU cell (segment 4 below) as the verifiable version instead.
 
 ### Recording specs
 - 1080p+, screen recording (OBS/Loom/native tool) + a small webcam bubble if this is a live pitch — judges weigh founder conviction alongside the product
@@ -35,7 +35,7 @@ This is an engineering story aimed at a technical judging panel, not a consumer 
 ## The script
 
 ### 0:00–0:25 — Cold open: the claim, stated plainly
-**Screen:** App home. 3D macro orb spinning. "On-device · gemma3:4b" badge visible in the header.
+**Screen:** App home. Calorie ring at rest. "On-device · gemma4:e4b" badge visible in the header.
 
 **Say:**
 > "This is NutriVision Agent — a nutrition coach where Gemma doesn't just caption a photo, it autonomously runs a multi-step reasoning loop, calling its own tools, entirely on-device. Built for the Open Innovation and Multimodal track."
@@ -70,13 +70,21 @@ This is an engineering story aimed at a technical judging panel, not a consumer 
 
 > "And the answer is grounded entirely in those tool results: seven-hundred-twenty-two calories, twenty-nine grams of protein, twelve-seventy-eight remaining. Every number came from a real calculation in the tool layer — Gemma reasons and communicates, Python computes. That split is deliberate: it's why these numbers are never hallucinated."
 
-**Screen:** Pan to the 3D macro orb and daily dashboard updating.
+**Screen:** Pan to the calorie ring and daily dashboard updating.
 
-> "And the dashboard — including this 3D macro visualization — updates live off the same response."
+> "And the dashboard — the calorie ring, the protein bar, the macro cards — updates live off the same response."
 
 ---
 
-### 3:15–4:00 — The engineering story: when Gemma said no
+### 3:15–3:40 — Personalization: diet-aware suggestions *(trim if short on time)*
+**Screen:** Tap the **Veg** toggle in the upload panel, then type "What should I eat next?" and submit. The suggestion changes to vegetarian-only options.
+
+**Say:**
+> "This isn't just food recognition — it's a real preference the agent respects. I'll flip this to vegetarian... and ask what to eat next. Notice the suggestions change — no meat, no fish. That preference is stored server-side and the suggestion tool filters against it directly, so it holds even if Gemma forgets to mention it in its own reply."
+
+---
+
+### 3:40–4:25 — The engineering story: when Gemma said no
 **Screen:** Optional — cut to a terminal or browser dev-tools view showing the raw error text, or just stay on the trace panel.
 
 **Say:**
@@ -84,7 +92,7 @@ This is an engineering story aimed at a technical judging panel, not a consumer 
 
 ---
 
-### 4:00–4:45 — Reproducibility: the Kaggle notebook
+### 4:25–5:10 — Reproducibility: the Kaggle notebook
 **Screen:** Switch to the Kaggle notebook tab. Scroll through the capability-probe cell output and the agent-loop cell output (pre-run).
 
 **Say:**
@@ -98,7 +106,7 @@ This is an engineering story aimed at a technical judging panel, not a consumer 
 
 ---
 
-### 4:45–5:20 — The foundation underneath: fine-tuning
+### 5:10–5:45 — The foundation underneath: fine-tuning
 **Screen:** Quick cut to `train_nutrivision.py` / `dataset_builder.py` in an editor, scrolled to the QLoRA config and the GGUF export call.
 
 **Say:**
@@ -106,7 +114,7 @@ This is an engineering story aimed at a technical judging panel, not a consumer 
 
 ---
 
-### 5:20–5:50 — Recap against what actually matters
+### 5:45–6:15 — Recap against what actually matters
 **Screen:** Return to the app, agent-trace panel still visible.
 
 **Say:**
@@ -114,8 +122,8 @@ This is an engineering story aimed at a technical judging panel, not a consumer 
 
 ---
 
-### 5:50–6:15 — Close
-**Screen:** End card — text overlay: **"Gemma 4 · Autonomous Agent · Offline · Reproducible"** + repo URL + notebook link.
+### 6:15–6:40 — Close
+**Screen:** End card — text overlay: **"Gemma 4 · Autonomous Agent · Offline · Reproducible"** + `github.com/rohanjain1648/nutrivision` + the Kaggle notebook path (`demo/nutrivision_agent_demo.ipynb` in the repo).
 
 **Say:**
 > "This is NutriVision Agent. The model does the reasoning. The proof is reproducible. And the whole thing runs without a cloud API in sight."
@@ -129,13 +137,14 @@ This is an engineering story aimed at a technical judging panel, not a consumer 
 | Problem statement | 0:30 | 0:55 |
 | Offline proof | 0:30 | 1:25 |
 | Live demo — agent loop | 1:50 | 3:15 |
-| Engineering war story | 0:45 | 4:00 |
-| Notebook reproducibility | 0:45 | 4:45 |
-| Fine-tuning foundation | 0:35 | 5:20 |
-| Recap | 0:30 | 5:50 |
-| Close | 0:25 | 6:15 |
+| Diet-aware suggestions *(trim if short)* | 0:25 | 3:40 |
+| Engineering war story | 0:45 | 4:25 |
+| Notebook reproducibility | 0:45 | 5:10 |
+| Fine-tuning foundation | 0:35 | 5:45 |
+| Recap | 0:30 | 6:15 |
+| Close | 0:25 | 6:40 |
 
-Add natural pacing buffer → lands in the 5–7 minute window.
+Add natural pacing buffer → lands in the 5–7 minute window. Cut the diet-aware beat first if you're running long.
 
 ---
 

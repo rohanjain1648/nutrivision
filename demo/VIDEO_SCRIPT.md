@@ -7,11 +7,12 @@
 **Setup before recording**
 ```bash
 # Terminal 1
-cd nutrivision-agent/backend && uvicorn main:app --port 8000
+cd nutrivision-agent/backend && uvicorn main:app --port 8000 --reload
 # Terminal 2
 cd nutrivision-agent/frontend && npm run dev      # open http://localhost:5173
 ```
 Have one food photo ready on the desktop. Do a practice run so the agent response is warm (faster).
+Click **"Reset today (for demo)"** right before you hit record, so the dashboard starts at 0.
 
 ---
 
@@ -19,14 +20,14 @@ Have one food photo ready on the desktop. Do a practice run so the agent respons
 
 | # | Time | On screen | Voiceover / caption |
 |---|------|-----------|---------------------|
-| 1 | 0:00–0:08 | App home: 3D macro orb spinning, **"On-device · gemma3:4b"** badge in corner. Cursor points at the badge. | "This is NutriVision Agent — a nutrition coach running Gemma 4 **entirely on my laptop**. No cloud." |
+| 1 | 0:00–0:08 | App home: calorie ring at rest, **"On-device · gemma4:e4b"** badge in corner. Cursor points at the badge. | "This is NutriVision Agent — a nutrition coach running Gemma 4 **entirely on my laptop**. No cloud." |
 | 2 | 0:08–0:14 | **Turn off Wi-Fi** (toggle in the OS tray, on camera). App still fully responsive. | "Watch — I'll turn off Wi-Fi. It doesn't care. Everything is on-device." |
 | 3 | 0:14–0:24 | Drag a food photo into the upload panel; type nothing; click **Analyze**. | "I just show it my plate — a photo, or one sentence." |
 | 4 | 0:24–0:45 | **The agent-trace panel fills in live**, step by step: 👁️ vision → 🔎 lookup → 📓 log → 📊 summary → 🎯 goal → 🍽️ suggest. Slow-zoom on the panel. | "Nobody scripted this. **Gemma decides each step** — identify the food, look it up, log it, check my goal, suggest what's next." |
 | 5 | 0:45–0:58 | The **Coach reply** card animates in; highlight the numbers. Cursor traces "722 kcal / 1278 left". | "And it coaches me — with real numbers, grounded in tools, not hallucinated." |
-| 6 | 0:58–1:10 | The **daily dashboard** updates: macro bars fill, orb rings thicken. | "The dashboard updates instantly — protein, carbs, fat, calories remaining." |
-| 7 | 1:10–1:22 | Quick cut: type *"What should I eat next to hit my protein goal?"* → agent replies with suggestions. | "Ask it anything — it reasons over your whole day." |
-| 8 | 1:22–1:30 | End card: logo + text **"Gemma 4 · Autonomous · 100% Offline"** + repo URL. | "NutriVision Agent. The intelligence is on your device. The data never leaves it." |
+| 6 | 0:58–1:10 | The **daily dashboard** updates: the calorie ring fills in, the protein bar and macro cards update. | "The dashboard updates instantly — protein, carbs, fat, calories remaining." |
+| 7 | 1:10–1:22 | Quick cut: tap the **Veg** toggle, then type *"What should I eat next to hit my protein goal?"* → agent replies with veg-only suggestions. | "Ask it anything — it reasons over your whole day, and respects preferences like diet." |
+| 8 | 1:22–1:30 | End card: logo + text **"Gemma 4 · Autonomous · 100% Offline"** + `github.com/rohanjain1648/nutrivision`. | "NutriVision Agent. The intelligence is on your device. The data never leaves it." |
 
 ---
 
